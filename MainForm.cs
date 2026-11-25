@@ -31,7 +31,7 @@ public sealed class MainForm : Form
         list.SelectedIndexChanged+=(_,_)=>{if(list.SelectedItem is string row)label.Text=row.Split("   ·   ")[0];};
         Controls.AddRange([preview,side,tools,bar,StudioUi.Header("Fırat Face Lab"),status]);
         tick.Tick+=(_,_)=>Guard(()=>{using var next=new Mat();if(camera==null || !camera.Read(next) || next.Empty()){CameraOff();throw new IOException("Kamera görüntü vermedi.");}ShowFrame(next);});
-        Shown+=(_,_)=>Guard(()=>Switch(false));
+        Load+=(_,_)=>Guard(()=>Switch(false));
     }
     void Guard(Action action)
     {

@@ -30,7 +30,18 @@ public sealed class FaceLab : IDisposable
         using var gray=new Mat();
         Cv2.CvtColor(frame,gray,ColorConversionCodes.BGR2GRAY);
         Cv2.EqualizeHist(gray,gray);
-        return detector.DetectMultiScale(gray,1.1,5,minSize:new OpenCvSharp.Size(45,45));
+        var candidates=detector.DetectMultiScale(gray,1.08,7,minSize:new OpenCvSharp.Size(45,45));
+        var faces=new List<Rect>();
+        foreach(var candidate in candidates.OrderByDescending(r=>r.Width*r.Height))
+        {
+            bool overlaps=faces.Any(other=>{
+                var intersection=Rect.Intersect(candidate,other);
+                double area=intersection.Width*intersection.Height;
+                return area>0.35*(candidate.Width*candidate.Height+other.Width*other.Height-area);
+            });
+            if(!overlaps)faces.Add(candidate);
+        }
+        return faces.ToArray();
     }
     static Mat Normalize(Mat image,Rect region)
     {
