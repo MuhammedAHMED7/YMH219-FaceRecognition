@@ -7,4 +7,8 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets/app.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="Assets/frontalface.xml;Assets/Demo/*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="OpenCvSharp4.Windows" Version="4.10.0.20240616" />
+  </ItemGroup>
 </Project>
