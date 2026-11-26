@@ -10,9 +10,9 @@ public sealed class MainForm : Form
     readonly TextBox label=new(){Width=132,MaxLength=32,PlaceholderText="Kişi etiketi"};
     readonly ListBox list=new(){Dock=DockStyle.Fill,BorderStyle=BorderStyle.None};
     readonly Label hint=new(){Dock=DockStyle.Bottom,Height=63},status=StudioUi.Status();
-    readonly System.Windows.Forms.Timer tick=new(){Interval=160};
+    readonly SemaphoreSlim cameraAccess = new(1);
     FaceLab? lab;
-    VideoCapture? camera;
+    CancellationTokenSource? captureSession;
     Mat? frame;
     Rect[] regions=[];
     bool demo;
@@ -30,7 +30,6 @@ public sealed class MainForm : Form
         side.Controls.Add(list);side.Controls.Add(hint);side.Controls.Add(new Label{Text="EĞİTİM ÖRNEKLERİ",Dock=DockStyle.Top,Height=34,ForeColor=StudioUi.Accent});
         list.SelectedIndexChanged+=(_,_)=>{if(list.SelectedItem is string row)label.Text=row.Split("   ·   ")[0];};
         Controls.AddRange([preview,side,tools,bar,StudioUi.Header("Fırat Face Lab"),status]);
-        tick.Tick+=(_,_)=>Guard(()=>{using var next=new Mat();if(camera==null || !camera.Read(next) || next.Empty()){CameraOff();throw new IOException("Kamera görüntü vermedi.");}ShowFrame(next);});
         Load+=(_,_)=>Guard(()=>Switch(false));
     }
     void Guard(Action action)
@@ -129,14 +128,60 @@ public sealed class MainForm : Form
     void Train(){if(lab==null)throw new InvalidOperationException("Algılama modeli hazır değil.");lab.Train();Render();if(frame==null)status.Text="Model eğitildi  ·  Test görselini seçin.";}
     void CameraOn()
     {
-        CameraOff();var device=new VideoCapture(0,VideoCaptureAPIs.DSHOW);
-        if(!device.IsOpened()){device.Dispose();throw new IOException("Kamera açılamadı. Windows kamera iznini ve aygıtı kontrol edin.");}
-        camera=device;tick.Start();status.Text="Kamera açık.";
+        if (captureSession != null) return;
+        captureSession = new CancellationTokenSource();
+        status.Text = "Kamera açılıyor…";
+        _ = Capture(captureSession);
     }
-    void CameraOff(){tick.Stop();camera?.Dispose();camera=null;}
+
+    async Task Capture(CancellationTokenSource session)
+    {
+        var token = session.Token;
+        try
+        {
+            await Task.Run(async () =>
+            {
+                await cameraAccess.WaitAsync(token);
+                try
+                {
+                    using var device = new VideoCapture(0, VideoCaptureAPIs.DSHOW);
+                    if (!device.IsOpened()) throw new IOException("Kamera açılamadı. Windows kamera iznini ve aygıtı kontrol edin.");
+                    using var next = new Mat();
+                    while (!token.IsCancellationRequested)
+                    {
+                        if (!device.Read(next) || next.Empty()) throw new IOException("Kamera görüntü vermedi.");
+                        await InvokeAsync(() =>
+                        {
+                            if (captureSession == session) ShowFrame(next);
+                        }, token);
+                        await Task.Delay(150, token);
+                    }
+                }
+                finally { cameraAccess.Release(); }
+            }, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            if (captureSession == session && !IsDisposed)
+                status.Text = "Kamera hatası  ·  " + ex.GetBaseException().Message;
+        }
+        finally
+        {
+            if (captureSession == session) captureSession = null;
+            session.Dispose();
+        }
+    }
+
+    void CameraOff()
+    {
+        var previous = captureSession;
+        captureSession = null;
+        previous?.Cancel();
+    }
     protected override void Dispose(bool disposing)
     {
-        if(disposing){CameraOff();tick.Dispose();frame?.Dispose();lab?.Dispose();SetPreview(null);}
+        if(disposing){CameraOff();frame?.Dispose();lab?.Dispose();SetPreview(null);}
         base.Dispose(disposing);
     }
 }
