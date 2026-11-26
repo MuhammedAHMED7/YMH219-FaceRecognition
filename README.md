@@ -44,6 +44,8 @@ A 3-column by 2-row contact sheet of exactly SIX square studio portraits as test
 4. Aynı kişi için listeden var olan adı seçip farklı bir kare ekleyin. Büyük/küçük harf ve baştaki/sondaki boşluklar ayrı etiket açmaz. Aynı normalleştirilmiş kare iki kez eklenemez. Her etiket için en az iki farklı kare ve en az iki etiket gerekir. Sağ panel kalan eksiği gösterir.
 5. Yeni örnek ekleyince önceki eğitim geçersizleşir. **Modeli eğit** düğmesine yeniden basın ve eğitimde kullanılmamış bir görselle deneyin.
 
+Her yüzün kendi çerçevesinde algılama numarası veya tahmin edilen ad ile LBPH uzaklığı gösterilir. Kamera başlatma ve kare okuma arka planda çalışır.
+
 ## Sınıflar ve sorumluluklar
 
 `FaceLab` algılama, kırpma, 120×120 gri tonlu normalleştirme, etiketli örnekleri saklama ve LBPH eğitimini yönetir. `MainForm` kamera ömrünü, seçili görüntüyü ve algılama/tanıma durumunu yönetir. Kişisel örnekler `%LOCALAPPDATA%\YMH219\FaceLab\samples` altında saklanır. Model bellekte eğitilir. Sentetik demo ayrı bir bellek koleksiyonuyla çalışır.
@@ -58,4 +60,4 @@ A 3-column by 2-row contact sheet of exactly SIX square studio portraits as test
 
 Ada ve Ege için ikişer eğitim karesi kullanıldı. Her sınıfın üçüncü, eğitimde kullanılmamış karesi doğru etiketlendi. LBPH uzaklığı Ada için 77,3 ve Ege için 75,0 çıktı. Daha küçük uzaklık daha yakın eşleşmedir. 90 üzeri “Bilinmiyor” olarak gösterilir. Bu değer bir olasılık veya doğruluk yüzdesi değildir. İki sentetik örnekteki sonuç gerçek dünyada güvenilir kimlik doğrulama ölçümü sağlamaz.
 
-Kamera başlatma, kare alma ve durdurma sınandı. Kişisel görüntü kaydedilmedi. Aynı etiketin farklı büyük/küçük harflerle girilmesi, tekrar kare engeli ve örneklerin diskte saklanıp yeniden açılması sentetik veriyle sınandı. Algılayıcı en iyi önden görülen yüzlerde çalışır.
+İlk sürümde kamera başlatma, kare alma ve durdurma sınandı. Güncel sürümde iki ayrılmış test görseli doğru etiketlendi. Son fiziksel kamera denemesi sırasında Windows beklenmedik şekilde yeniden başladı. Yeni kamera okuma yolunun fiziksel aygıtla uçtan uca doğrulaması açık. Kişisel görüntü kaydedilmedi. Aynı etiketin farklı büyük/küçük harflerle girilmesi, tekrar kare engeli ve örneklerin diskte saklanıp yeniden açılması sentetik veriyle sınandı. Algılayıcı en iyi önden görülen yüzlerde çalışır.
