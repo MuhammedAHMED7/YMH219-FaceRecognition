@@ -97,7 +97,26 @@ public sealed class MainForm : Form
         }
         using var stream=new MemoryStream(output.ToBytes(".bmp"));
         using var decoded=new Bitmap(stream);
-        SetPreview(new Bitmap(decoded));
+        var display = new Bitmap(decoded);
+        using (var graphics = Graphics.FromImage(display))
+        using (var font = new Font("Segoe UI", Math.Clamp(display.Width / 42f, 12, 32), FontStyle.Bold, GraphicsUnit.Pixel))
+        using (var background = new SolidBrush(Color.FromArgb(230, 18, 39, 52)))
+        using (var format = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+        {
+            for (int i = 0; i < regions.Length; i++)
+            {
+                var rect = regions[i];
+                string caption = lab.Trained ? results[i] : $"Yüz {i + 1}";
+                var measured = graphics.MeasureString(caption, font);
+                float width = Math.Min(display.Width, measured.Width + 14);
+                float height = measured.Height + 6;
+                float x = Math.Clamp(rect.X, 0, display.Width - width);
+                float y = rect.Y >= height ? rect.Y - height : rect.Y;
+                graphics.FillRectangle(background, x, y, width, height);
+                graphics.DrawString(caption, font, Brushes.White, new RectangleF(x + 6, y + 3, width - 10, height - 3), format);
+            }
+        }
+        SetPreview(display);
         status.Text=(lab.Trained?"Tanıma":"Algılama")+"   ·   "+regions.Length+" yüz"+
           (results.Count>0?"   |   "+string.Join("   /   ",results):lab.Trained?"":"   |   Model henüz eğitilmedi.");
     }
