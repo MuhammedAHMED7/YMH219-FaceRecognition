@@ -131,10 +131,10 @@ public sealed class MainForm : Form
         if (captureSession != null) return;
         captureSession = new CancellationTokenSource();
         status.Text = "Kamera açılıyor…";
-        _ = Capture(captureSession);
+        _ = ReadCameraAsync(captureSession);
     }
 
-    async Task Capture(CancellationTokenSource session)
+    async Task ReadCameraAsync(CancellationTokenSource session)
     {
         var token = session.Token;
         try
